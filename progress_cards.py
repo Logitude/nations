@@ -2591,6 +2591,7 @@ class Pocahontas(Age3Advisor):
     name = 'Pocahontas'
     abbr = 'Pch'
     production_value = Resources({Resource.FOOD: 4})
+    colony_requirement_modifier = True
 
     def buy(self):
         self.register_for_event('extra colony military requirement', self.true, self.extra_colony_military_requirement)
@@ -3240,6 +3241,7 @@ class CapeOfGoodHope(Age3NaturalWonder):
     abbr = 'CGH'
     exploration_turns = 1
     points = 1
+    colony_requirement_modifier = True
 
     def discovered(self):
         self.register_for_event('colony discount', self.owned, self.colony_discount)
@@ -3424,3 +3426,5 @@ def extension_sort_key(card):
 
 all_extension_cards.sort(key=extension_sort_key)
 extension_card_abbrs = {card.abbr: card.name for card in all_extension_cards}
+
+all_colonies = [card.abbr for card in all_progress_cards if card.progress_card_type is ProgressCardType.COLONY]

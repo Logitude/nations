@@ -103,6 +103,7 @@ class UmayyadCaliphate(DynastyCard):
     """Buy Colony: Requires -4 [Military]"""
     name = 'Umayyad Caliphate'
     abbr = 'Ar_UC'
+    colony_requirement_modifier = True
 
     def play(self):
         self.register_for_event('colony discount', self.owned, self.colony_discount)
