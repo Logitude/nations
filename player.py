@@ -160,6 +160,13 @@ class Player:
     def replaceable_wonder_spaces(self):
         return len([space for space in self.wonders if space is None or not space.is_natural_wonder_or_extension()])
 
+    def private_architect_cards(self):
+        cards = []
+        for card in self.completed_cards():
+            if card.private_architects_available:
+                cards.append(card)
+        return cards
+
     def can_hire_architect(self):
         stages_remaining = self.incomplete_wonder_stages()
         return stages_remaining > 1 or (stages_remaining == 1 and self.replaceable_wonder_spaces())

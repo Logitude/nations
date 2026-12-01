@@ -754,13 +754,31 @@ class RomanRepublic(DynastyCard):
         self.register_for_event('when removed', self.is_self_and_has_markers, self.reduce_stability)
 
     def action_available(self, player):
-        return player is self.owner and self.match.architects
+        return player is self.owner and (self.match.architects or player.private_architect_cards())
 
     def activate(self, player):
-        self.match.log(f'[{self}] {player} discards 1 [Architect] and gains 1 [Stability].')
+        private_architect_cards = player.private_architect_cards()
+        if len(private_architect_cards) > 1 or (private_architect_cards and self.match.architects):
+            options = []
+            if self.match.architects:
+                options.append('Common Architect')
+            for card in private_architect_cards:
+                options.append(card)
+            source = self.match.get_move(player, 'Discard which [Architect]?', options)
+        elif private_architect_cards:
+            source = private_architect_cards[0]
+        else:
+            source = 'Common Architect'
+        if source == 'Common Architect':
+            self.match.log(f'[{self}] {player} discards 1 [Architect] and gains 1 [Stability].')
+        else:
+            self.match.log(f'[{self}] {player} discards 1 [Architect] from "{source}" and gains 1 [Stability].')
         self.markers += 1
-        self.match.architects -= 1
         player.resources[Resource.STABILITY] += 1
+        if source == 'Common Architect':
+            self.match.architects -= 1
+        else:
+            source.private_architects_available -= 1
 
     def has_markers(self, player, **kwargs):
         return player is self.owner and self.markers
