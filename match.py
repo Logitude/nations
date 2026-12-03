@@ -137,6 +137,7 @@ class Match:
             match_growth_resources = rules['growth_resources']
             if match_growth_resources == -1:
                 player_growth_resources = rules['player_growth_resources']
+        self.fixed_initial_player_order = 'fixed_initial_player_order' in rules
         self.extra_draft_nations = 0
         if 'extra_draft_nations' in rules:
             self.extra_draft_nations = rules['extra_draft_nations']
@@ -156,6 +157,8 @@ class Match:
                 if in_header:
                     if line.startswith('seed '):
                         seed = line[len('seed '):]
+                    elif line == 'fixed_initial_player_order':
+                        self.fixed_initial_player_order = True
                     elif line.startswith('extra_draft_nations '):
                         self.extra_draft_nations = int(line[len('extra_draft_nations '):])
                     elif line == 'resource_remainder_tiebreaker':
@@ -224,6 +227,8 @@ class Match:
         self.logger = logger
         self.replaying_invalid_or_undo = 0
         self.replay_lines.append(f'seed {self.seed.hex()}')
+        if self.fixed_initial_player_order:
+            self.replay_lines.append('fixed_initial_player_order')
         if self.extra_draft_nations != 0:
             self.replay_lines.append(f'extra_draft_nations {self.extra_draft_nations}')
         if self.resource_remainder_tiebreaker:
@@ -247,7 +252,8 @@ class Match:
     def reset(self):
         self.random = random.Random(self.seed)
         self.players = self.initial_player_order[:]
-        self.random.shuffle(self.players)
+        if not self.fixed_initial_player_order:
+            self.random.shuffle(self.players)
         self.first_round_player_order = self.players[:]
         self.nations = self.initial_nation_order[:]
         self.random.shuffle(self.nations)
