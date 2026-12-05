@@ -2591,7 +2591,6 @@ class Pocahontas(Age3Advisor):
     name = 'Pocahontas'
     abbr = 'Pch'
     production_value = Resources({Resource.FOOD: 4})
-    colony_requirement_modifier = True
 
     def state(self):
         s = super().state()
@@ -3247,7 +3246,6 @@ class CapeOfGoodHope(Age3NaturalWonder):
     abbr = 'CGH'
     exploration_turns = 1
     points = 1
-    colony_requirement_modifier = True
 
     def state(self):
         s = super().state()

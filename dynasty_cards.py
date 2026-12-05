@@ -103,7 +103,6 @@ class UmayyadCaliphate(DynastyCard):
     """Buy Colony: Requires -4 [Military]"""
     name = 'Umayyad Caliphate'
     abbr = 'Ar_UC'
-    colony_requirement_modifier = True
 
     def state(self):
         s = super().state()

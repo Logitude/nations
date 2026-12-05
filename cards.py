@@ -30,7 +30,6 @@ class Card:
     production_value = Resources()
     golden_age_bonus = 0
     private_architects = 0
-    colony_requirement_modifier = False
 
     def __init__(self, match):
         self.match = match
