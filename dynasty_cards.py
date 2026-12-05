@@ -105,6 +105,11 @@ class UmayyadCaliphate(DynastyCard):
     abbr = 'Ar_UC'
     colony_requirement_modifier = True
 
+    def state(self):
+        s = super().state()
+        s['colony_requirement'] = -4
+        return s
+
     def play(self):
         self.register_for_event('colony discount', self.owned, self.colony_discount)
 

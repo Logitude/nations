@@ -2593,6 +2593,12 @@ class Pocahontas(Age3Advisor):
     production_value = Resources({Resource.FOOD: 4})
     colony_requirement_modifier = True
 
+    def state(self):
+        s = super().state()
+        s['colony_requirement'] = 4
+        s['colony_requirement_for_all'] = True
+        return s
+
     def buy(self):
         self.register_for_event('extra colony military requirement', self.true, self.extra_colony_military_requirement)
         self.global_effect = True
@@ -3242,6 +3248,11 @@ class CapeOfGoodHope(Age3NaturalWonder):
     exploration_turns = 1
     points = 1
     colony_requirement_modifier = True
+
+    def state(self):
+        s = super().state()
+        s['colony_requirement'] = -4
+        return s
 
     def discovered(self):
         self.register_for_event('colony discount', self.owned, self.colony_discount)
