@@ -586,9 +586,9 @@ class Match:
             return
         current_player_order = self.players[:]
         def sort_key(player):
-            military = min(40, player.resources[Resource.MILITARY])
+            military = player.military()
             military += self.events.happen('extra player order military', player)
-            stability = max(-1, min(15, player.resources[Resource.STABILITY]))
+            stability = max(-1, player.stability())
             if any(self.events.happen('force least stability', player)):
                 stability = -1
             return (-military, -stability, current_player_order.index(player))

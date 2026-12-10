@@ -2190,7 +2190,7 @@ class Hypatia(Age1Advisor):
         self.register_for_event('updating most least stability military', self.stability_over_2, self.remove)
 
     def stability_over_2(self, player, **kwargs):
-        return player is self.owner and player.resources[Resource.STABILITY] > 2
+        return player is self.owner and player.stability() > 2
 
     def remove(self, player, **kwargs):
         self.match.log(f'{player} removes "{self}".')
@@ -2578,7 +2578,7 @@ class PeterTheGreat(Age3Advisor):
         production = self.production_value.production()
         if projected:
             return production
-        if self.match.war is not None and min(40, self.owner.resources[Resource.MILITARY]) > self.match.war_value:
+        if self.match.war is not None and self.owner.military() > self.match.war_value:
             options = (Resources({Resource.STONE: 5}), Resources({Resource.GOLD: 5}), Resources({Resource.BOOKS: 5}))
             choice = self.match.get_move(self.owner, 'Produce which extra resources?', options)
             self.match.log(f'[{self}] {self.owner} produces an extra {choice}.')

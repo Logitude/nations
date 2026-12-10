@@ -200,6 +200,12 @@ class Player:
         self.match.update_most_least_stability_military()
         self.new_round()
 
+    def stability(self):
+        return min(15, self.resources[Resource.STABILITY])
+
+    def military(self):
+        return min(40, self.resources[Resource.MILITARY])
+
     def raid_value(self):
         raid_values = [0]
         for card in self.military_cards():
@@ -283,7 +289,7 @@ class Player:
         if card.is_colony():
             military_requirement = card.military_requirement + self.match.events.happen('extra colony military requirement', self, check=True)
             military_requirement = self.match.events.happen('colony discount', self, cost=military_requirement, check=True)
-            if self.resources[Resource.MILITARY] < military_requirement:
+            if self.military() < military_requirement:
                 return False
         elif card.is_natural_wonder():
             if not card.buying(self, check=True):
@@ -437,7 +443,7 @@ class Player:
         if self.match.war is not None:
             raise InvalidMove('Already at war!')
         self.match.war = card
-        war_value = min(40, max(0, self.resources[Resource.MILITARY]))
+        war_value = max(0, self.military())
         self.match.log(f'War value set to {war_value}.')
         self.match.war_value = war_value
 
@@ -532,7 +538,7 @@ class Player:
             if card.is_colony():
                 military_requirement = card.military_requirement + self.match.events.happen('extra colony military requirement', self)
                 military_requirement = self.match.events.happen('colony discount', self, cost=military_requirement)
-                if self.resources[Resource.MILITARY] < military_requirement:
+                if self.military() < military_requirement:
                     raise InvalidMove(f'Military requirement not met to buy "{card}".')
             elif card.is_natural_wonder():
                 card.buying(self)
@@ -1091,7 +1097,7 @@ class Player:
         self.lose_resources(negative_production)
 
     def war(self, penalty):
-        if self.resources[Resource.MILITARY] + self.match.events.happen('extra war military', self) < self.match.war_value:
+        if self.military() + self.match.events.happen('extra war military', self) < self.match.war_value:
             if not any(self.match.events.happen('no defeated effect', self)):
                 self.match.events.happen('defeated', self)
                 if not any(self.match.events.happen('spared war point loss', self)):
@@ -1103,7 +1109,7 @@ class Player:
                         self.match.log(f'{self} is spared the [Point] loss from being defeated in the "{self.match.war}".')
                 resource_loss_amount = penalty.total()
                 if self.resources[Resource.STABILITY] > 0:
-                    resource_loss_amount += self.resources[Resource.STABILITY]
+                    resource_loss_amount += self.stability()
                 if resource_loss_amount < 0:
                     if self.resources[Resource.STABILITY] > 0:
                         if len(penalty) == 1:
@@ -1111,7 +1117,7 @@ class Player:
                             resource_loss = Resources({resource_type: resource_loss_amount for resource_type in penalty})
                         else:
                             mitigation = Resources()
-                            remainder = self.resources[Resource.STABILITY]
+                            remainder = self.stability()
                             penalty_resource_types = [resource_type for resource_type in penalty]
                             for (i, resource_type) in enumerate(penalty_resource_types[1:]):
                                 if remainder:

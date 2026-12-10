@@ -306,7 +306,7 @@ class QinUnificationOlympicGames(Age1EventCard):
         else:
             any_benefit = False
             for player in self.match.players[::-1]:
-                if player.resources[Resource.MILITARY] > self.match.war_value:
+                if player.military() > self.match.war_value:
                     self.match.log(f'{player} gains 1 [Point].')
                     player.points += 1
                     any_benefit = True
@@ -1125,7 +1125,7 @@ class SinkingOfTheVasaPeaceOfWestphalia(Age3EventCard):
         self.strength_reduced_players = []
         for player in self.match.least_stability():
             has_3_gold = player.resources[Resource.GOLD] >= 3
-            has_10_military = player.resources[Resource.MILITARY] >= 10
+            has_10_military = player.military() >= 10
             lose_gold = False
             if has_3_gold and not has_10_military:
                 lose_gold = True

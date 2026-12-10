@@ -348,7 +348,7 @@ class EthiopiaSpecial(Special):
 
     def stability(self, player, **kwargs):
         self.match.log(f'[{self}] {player} adds [Stability] to [Military] for determining player order.')
-        return player.resources[Resource.STABILITY]
+        return player.stability()
 
 class Ethiopia(Nation):
     name = 'Ethiopia'
