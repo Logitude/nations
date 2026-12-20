@@ -134,7 +134,7 @@ class AmericaAdobe(StartingBuilding):
     production_per_worker = Resources({Resource.STABILITY: 2})
 
 class AmericaSpecial(Special):
-    """Discover Natrual Wonder: +2 [Food]"""
+    """Discover Natural Wonder: +2 [Food]"""
     name = 'America Special'
     abbr = 'Am_S'
 
@@ -501,7 +501,7 @@ class JapanQuarry(StartingBuilding):
 
 class JapanAxeman(StartingMilitary):
     name = 'Axeman'
-    abbr = 'J_Axm '
+    abbr = 'J_Axm'
     production_per_worker = Resources({Resource.MILITARY: 2, Resource.FOOD: -1})
 
 class JapanRiceFields(StartingBuilding):
