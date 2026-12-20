@@ -45,7 +45,8 @@ class Player:
         cards = []
         for card in self.wonders_under_construction:
             while card is not None:
-                cards.append(card)
+                if card.is_wonder() and card.completed_stages < len(card.stage_costs):
+                    cards.append(card)
                 card = card.covered_by
         return cards
 
