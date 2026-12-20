@@ -22,6 +22,7 @@ class Player:
         self.passed_first = False
         self.passed_last = False
         self.bought_colony_this_round = False
+        self.military_upkeep_cancelers = 0
         self.need_confirmation = False
 
     def __str__(self):

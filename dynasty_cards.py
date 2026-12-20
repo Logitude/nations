@@ -265,7 +265,6 @@ class Sheba(DynastyCard):
     def play(self):
         self.bought_colony = False
         self.register_for_event('buying card', self.buying_colony, self.remove_upkeep)
-        self.register_for_event('no military upkeep', self.if_bought_colony, self.true)
         self.register_for_event('end of round', self.if_bought_colony, self.restore_upkeep)
         self.register_for_event('when removed', self.is_self_and_bought_colony, self.restore_upkeep)
 
@@ -275,8 +274,10 @@ class Sheba(DynastyCard):
     def remove_upkeep(self, player, **kwargs):
         self.match.log(f'[{self}] {player} has no upkeep for military [Workers] this round.')
         self.bought_colony = True
-        for card in self.owner.military_cards():
-            self.owner.resources -= card.deployed_workers * card.production_per_worker.immediate().negative()
+        if not player.military_upkeep_cancelers:
+            for card in self.owner.military_cards():
+                self.owner.resources -= card.deployed_workers * card.production_per_worker.immediate().negative()
+        player.military_upkeep_cancelers += 1
 
     def if_bought_colony(self, player, **kwargs):
         return player is self.owner and self.bought_colony
@@ -285,8 +286,10 @@ class Sheba(DynastyCard):
         return player is self.owner and kwargs['card'] is self and self.bought_colony
 
     def restore_upkeep(self, player, **kwargs):
-        for card in player.military_cards():
-            player.resources += card.deployed_workers * card.production_per_worker.immediate().negative()
+        player.military_upkeep_cancelers -= 1
+        if not player.military_upkeep_cancelers:
+            for card in player.military_cards():
+                player.resources += card.deployed_workers * card.production_per_worker.immediate().negative()
         self.bought_colony = False
 
 class Athens(DynastyCard):

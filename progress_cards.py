@@ -50,21 +50,21 @@ class Military(BuildingMilitary):
         if self.max_workers and self.deployed_workers >= len(self.worker_points):
             raise InvalidMove(f'"{self}" already has the maximum number of [Workers].')
         self.deployed_workers += 1
-        if any(self.match.events.happen('no military upkeep', self.owner)):
+        if self.owner.military_upkeep_cancelers:
             self.owner.resources += self.production_per_worker.immediate().positive()
         else:
             self.owner.resources += self.production_per_worker.immediate()
 
     def undeploy(self):
         self.deployed_workers -= 1
-        if any(self.match.events.happen('no military upkeep', self.owner)):
+        if self.owner.military_upkeep_cancelers:
             self.owner.resources -= self.production_per_worker.immediate().positive()
         else:
             self.owner.resources -= self.production_per_worker.immediate()
 
     def produce(self, projected=False):
         production = self.deployed_workers * self.production_per_worker.production()
-        if any(self.match.events.happen('no military upkeep', self.owner)):
+        if self.owner.military_upkeep_cancelers:
             return production.positive()
         return production
 
@@ -2306,17 +2306,20 @@ class AnnaKomnene(Age2Advisor):
     production_value = Resources({Resource.BOOKS: 1})
 
     def buy(self):
-        self.register_for_event('no military upkeep', self.owned, self.true)
         self.register_for_event('when removed', self.is_self, self.restore_upkeep)
-        for card in self.owner.military_cards():
-            self.owner.resources -= card.deployed_workers * card.production_per_worker.immediate().negative()
+        if not self.owner.military_upkeep_cancelers:
+            for card in self.owner.military_cards():
+                self.owner.resources -= card.deployed_workers * card.production_per_worker.immediate().negative()
+        self.owner.military_upkeep_cancelers += 1
 
     def is_self(self, player, **kwargs):
         return player is self.owner and kwargs['card'] is self
 
     def restore_upkeep(self, player, **kwargs):
-        for card in player.military_cards():
-            player.resources += card.deployed_workers * card.production_per_worker.immediate().negative()
+        self.owner.military_upkeep_cancelers -= 1
+        if not self.owner.military_upkeep_cancelers:
+            for card in player.military_cards():
+                player.resources += card.deployed_workers * card.production_per_worker.immediate().negative()
 
 class EleanorOfAquitaine(Age2Advisor):
     """Production: If you bought Colony this round: +5 [Gold]"""

@@ -111,7 +111,6 @@ class Events:
         self.define_basic_event('make extra payment')
         self.define_basic_event('may not buy card')
         self.define_basic_event('no defeated effect')
-        self.define_basic_event('no military upkeep')
         self.define_basic_event('no resource point loss')
         self.define_basic_event('not defeated')
         self.define_basic_event('pass')
