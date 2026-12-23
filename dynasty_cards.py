@@ -651,7 +651,11 @@ class PolishLithuanianCommonwealth(DynastyCard):
         return player is self.owner and kwargs['card'] is self
 
     def remove_advisors_on_wonder_spaces(self, player, **kwargs):
-        player.remove_cards([card for card in player.wonders if card is not None and card.is_advisor()])
+        self.match.log(f'[{self}] {player} removes advisors on wonder spaces.')
+        advisors = [card for card in player.wonders if card is not None and card.is_advisor()]
+        for advisor in advisors:
+            self.match.log(f'{player} removes "{advisor}".')
+        player.remove_cards(advisors)
 
     def other_player(self, player, **kwargs):
         return player is not self.owner and player.resources[Resource.GOLD] >= 3
@@ -732,7 +736,11 @@ class PortugeseEmpire(DynastyCard):
         return player is self.owner and kwargs['card'] is self
 
     def remove_colonies_on_wonder_spaces(self, player, **kwargs):
-        player.remove_cards([card for card in player.wonders if card is not None and card.is_colony()])
+        self.match.log(f'[{self}] {player} removes colonies on wonder spaces.')
+        colonies = [card for card in player.wonders if card is not None and card.is_colony()]
+        for colony in colonies:
+            self.match.log(f'{player} removes "{colony}".')
+        player.remove_cards(colonies)
 
 class RomanEmpire(DynastyCard):
     """Production: If most [Military] and [Stability]: +1 [Point]; If only most [Stability]: +2 [Books]"""
