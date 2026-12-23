@@ -2,7 +2,6 @@ from .utils import *
 from .exceptions import *
 from .resources import *
 from .actions import *
-from . import nations
 
 class Player:
     def __init__(self, match, name):
@@ -185,9 +184,7 @@ class Player:
         self.extra_cards = []
         for card in self.all_cards():
             card.assign_owner(self)
-        self.worker_pools = []
-        for worker_pool in nation.worker_pools:
-            self.worker_pools.append(nations.WorkerPool(worker_pool.spots, worker_pool.resource_cost_per_worker))
+        self.worker_pools = nation.worker_pools[:]
         initial_books = self.resources[Resource.BOOKS]
         self.resources = Resources(nation.starting_resources)
         for card in (self.advisors + self.buildings_military + self.specials + self.colonies + self.wonders):

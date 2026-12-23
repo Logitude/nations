@@ -9,9 +9,10 @@ class Special(Card):
     card_type = CardType.SPECIAL
 
 class WorkerPool:
-    def __init__(self, workers, resource_cost):
-        self.spots = workers
-        self.resource_cost_per_worker = resource_cost
+    spots = 0
+    resource_cost_per_worker = Resources()
+
+    def __init__(self):
         self.reset()
 
     def reset(self):
@@ -41,6 +42,22 @@ class WorkerPool:
             s['markers'] = self.markers
         return s
 
+class WorkerPool4Workers3Food(WorkerPool):
+    spots = 4
+    resource_cost_per_worker = Resources({Resource.FOOD: -3})
+
+class WorkerPool4Workers3Stability(WorkerPool):
+    spots = 4
+    resource_cost_per_worker = Resources({Resource.STABILITY: -3})
+
+class WorkerPool3Workers3Food(WorkerPool):
+    spots = 3
+    resource_cost_per_worker = Resources({Resource.FOOD: -3})
+
+class WorkerPool5Workers3Military(WorkerPool):
+    spots = 5
+    resource_cost_per_worker = Resources({Resource.MILITARY: -3})
+
 class Nation:
     def __init__(self, match):
         self.match = match
@@ -51,6 +68,7 @@ class Nation:
         self.colonies = [card(match) if card is not None else None for card in self.colonies]
         self.wonders_under_construction = [card(match) if card is not None else None for card in self.wonders_under_construction]
         self.wonders = [card(match) if card is not None else None for card in self.wonders]
+        self.worker_pools = [worker_pool() for worker_pool in self.worker_pools]
 
     def all_slots(self):
         return self.dynasties + self.advisors + self.buildings_military + self.specials + self.colonies + self.wonders_under_construction + self.wonders
@@ -156,7 +174,7 @@ class America(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 2, Resource.STONE: 5, Resource.GOLD: 7})
     starting_points = 5
     starting_workers = 5
@@ -215,7 +233,7 @@ class Arabs(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 2, Resource.STONE: 5, Resource.GOLD: 8})
     starting_points = 5
     starting_workers = 5
@@ -264,7 +282,7 @@ class China(Nation):
     colonies = [None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None, None]
-    worker_pools = [WorkerPool(3, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool3Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 1, Resource.STONE: 5, Resource.GOLD: 5})
     starting_points = 3
     starting_workers = 6
@@ -312,7 +330,7 @@ class Egypt(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [EgyptPyramids, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 2, Resource.STONE: 7, Resource.GOLD: 5})
     starting_points = 4
     starting_workers = 5
@@ -360,7 +378,7 @@ class Ethiopia(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 4, Resource.STONE: 7, Resource.GOLD: 5})
     starting_points = 5
     starting_workers = 5
@@ -404,7 +422,7 @@ class Greece(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 3, Resource.STONE: 6, Resource.GOLD: 6})
     starting_points = 5
     starting_workers = 5
@@ -461,7 +479,7 @@ class India(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [IndiaVaranasi, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 3, Resource.STONE: 4, Resource.GOLD: 6})
     starting_points = 4
     starting_workers = 5
@@ -527,7 +545,7 @@ class Japan(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 3, Resource.STONE: 6, Resource.GOLD: 7})
     starting_points = 5
     starting_workers = 5
@@ -616,7 +634,7 @@ class Korea(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 2, Resource.STONE: 6, Resource.GOLD: 5})
     starting_points = 4
     starting_workers = 5
@@ -673,7 +691,7 @@ class Mali(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 3, Resource.STONE: 7, Resource.GOLD: 5})
     starting_points = 4
     starting_workers = 5
@@ -728,7 +746,7 @@ class Mongolia(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(3, Resources({Resource.FOOD: -3})), WorkerPool(5, Resources({Resource.MILITARY: -3}))]
+    worker_pools = [WorkerPool3Workers3Food, WorkerPool5Workers3Military]
     starting_resources = Resources({Resource.FOOD: 3, Resource.STONE: 6, Resource.GOLD: 7})
     starting_points = 4
     starting_workers = 4
@@ -764,7 +782,7 @@ class Persia(Nation):
     colonies = [None, None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 3, Resource.STONE: 5, Resource.GOLD: 7})
     starting_points = 4
     starting_workers = 5
@@ -835,7 +853,7 @@ class Poland(Nation):
     colonies = [None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 3, Resource.STONE: 5, Resource.GOLD: 5})
     starting_points = 3
     starting_workers = 5
@@ -888,7 +906,7 @@ class Portugal(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 2, Resource.STONE: 6, Resource.GOLD: 5})
     starting_points = 2
     starting_workers = 5
@@ -931,7 +949,7 @@ class Rome(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 2, Resource.STONE: 6, Resource.GOLD: 6})
     starting_points = 4
     starting_workers = 5
@@ -999,7 +1017,7 @@ class Venice(Nation):
     colonies = [None, VeniceConstantinople]
     wonders_under_construction = [None]
     wonders = [None, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 3, Resource.STONE: 6, Resource.GOLD: 6})
     starting_points = 5
     starting_workers = 5
@@ -1084,7 +1102,7 @@ class Vikings(Nation):
     colonies = [None, None]
     wonders_under_construction = [None]
     wonders = [VikingsOldUppsala, None, None, None, None]
-    worker_pools = [WorkerPool(4, Resources({Resource.FOOD: -3})), WorkerPool(4, Resources({Resource.STABILITY: -3}))]
+    worker_pools = [WorkerPool4Workers3Food, WorkerPool4Workers3Stability]
     starting_resources = Resources({Resource.FOOD: 2, Resource.STONE: 5, Resource.GOLD: 6})
     starting_points = 3
     starting_workers = 5
