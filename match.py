@@ -760,7 +760,11 @@ class Match:
                     self.log_lines.append([])
                     raise InvalidMove(f'Not a valid option: {move}')
             else:
-                option = self.move_getter(choice, tuple(options), self.undo_allowed)
+                option = self.move_getter(choice, self.next_move_options, self.undo_allowed)
+                try:
+                    option = options[self.next_move_options.index(option)]
+                except ValueError:
+                    pass
             if not self.replaying_invalid_or_undo:
                 self.move_number += 1
                 self.replay_lines.append(str(option))
