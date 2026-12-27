@@ -565,14 +565,16 @@ class AchaemenidEmpire(DynastyCard):
         return player is self.owner and self.took_growth_worker and player.action_number == 1
 
     def may_deploy_free(self, player, **kwargs):
+        cost = kwargs['cost']
         if kwargs.get('check', False):
-            return kwargs['cost']
-        answer = self.match.get_move(player, 'Deploy for free?', ('Yes', 'No'))
-        if answer == 'Yes':
-            self.match.log(f'[{self}] {player} deploys for free.')
-            return kwargs['cost']
-        self.match.log(f'[{self}] {player} declines to deploy for free.')
-        return 0
+            return cost
+        if player.resources[Resource.STONE] >= cost:
+            answer = self.match.get_move(player, 'Deploy for free?', ('Yes', 'No'))
+            if answer == 'No':
+                self.match.log(f'[{self}] {player} declines to deploy for free.')
+                return 0
+        self.match.log(f'[{self}] {player} deploys for free.')
+        return cost
 
 class SassanidEmpire(DynastyCard):
     """Take Turmoil card, take [Gold]: Discard the Turmoil card"""

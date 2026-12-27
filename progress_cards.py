@@ -3180,13 +3180,16 @@ class Hawaii(Age2NaturalWonder):
     points = -1
 
     def buying(self, player, check=False):
-        if not player.may_take_workers(from_extra=False):
+        if not player.may_take_workers():
             if check:
                 return False
             raise InvalidMove(f'[{self}] Need at least 1 [Worker] on a population track to buy.')
         return True
 
     def placed(self):
+        if not self.owner.may_take_workers():
+            self.match.log(f'[{self}] {self.owner} no longer has any workers to take.')
+            return
         available_workers = {}
         for (index, worker_pool) in enumerate(self.owner.worker_pools):
             available_workers[index] = worker_pool.ungrown_workers

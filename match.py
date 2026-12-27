@@ -555,9 +555,12 @@ class Match:
             self.events.happen('take extra first action', player)
         current_player = self.players[0]
         while True:
-            current_player.take_turn()
             next_player = current_player
             players_passed_over = []
+            if not current_player.passed:
+                current_player.take_turn()
+            else:
+                players_passed_over.append(current_player)
             while True:
                 next_player = self.next_player_forward(next_player)
                 if not next_player.passed:

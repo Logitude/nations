@@ -311,8 +311,10 @@ class Player:
             for (col, card) in enumerate(cards_in_row):
                 if card is not None and self.can_buy_card(card, row + 1, free=free):
                     possible_buys.append(BuyAction(row, col, card))
-        for (player, card) in [additional_buy for additional_buys in self.match.events.happen('additional buys', self) for additional_buy in additional_buys]:
-            possible_buys.append(BuyAction(-1, -1, card, player=player))
+        for additional_buys in self.match.events.happen('additional buys', self):
+            for (player, card) in additional_buys:
+                if card not in [possible_buy.card for possible_buy in possible_buys]:
+                    possible_buys.append(BuyAction(-1, -1, card, player=player))
         return possible_buys
 
     def can_deploy_to_card(self, card, free=False):
@@ -388,7 +390,7 @@ class Player:
                     if old_card is None or old_card.is_colony():
                         slots.append(f'C{i + 1}')
                 for (i, old_card) in enumerate(self.wonders):
-                    if old_card is None or not old_card.is_natural_wonder():
+                    if old_card is None or not old_card.is_natural_wonder_or_extension():
                         slots.append(f'W{i + 1}')
             else:
                 for (i, old_card) in enumerate(self.colonies):
@@ -400,14 +402,14 @@ class Player:
         elif card.is_advisor():
             if any(self.match.events.happen('advisors on wonder spaces', self)):
                 for (i, old_card) in enumerate(self.wonders):
-                    if old_card is None or not old_card.is_natural_wonder():
+                    if old_card is None or not old_card.is_natural_wonder_or_extension():
                         slots.append(f'W{i + 1}')
             for i in range(len(self.advisors)):
                 slots.append(f'A{i + 1}')
         extra_spots = self.match.events.happen('coverable cards', self, card=card)
         if extra_spots:
             for (slot, old_card) in self.filled_slot_names_cards():
-                if old_card in extra_spots:
+                if old_card in extra_spots and slot not in slots:
                     slots.append(slot)
         if len(slots) == 1:
             slot = slots[0]
@@ -828,14 +830,14 @@ class Player:
                 return
             self.take_action(action)
 
-    def may_take_workers(self, number=1, from_extra=True):
-        available = self.extra_worker_pool if from_extra else 0
+    def may_take_workers(self, number=1):
+        available = self.extra_worker_pool
         for worker_pool in self.worker_pools:
             available += worker_pool.ungrown_workers
         return available >= number
 
     def take_worker(self, from_extra=True, update_immediate_production=True):
-        if not self.may_take_workers(from_extra=from_extra):
+        if not self.may_take_workers():
             raise InvalidMove('Not enough workers available to take.')
         if from_extra and self.extra_worker_pool:
             self.match.log(f'{self} takes a [Worker] from the extra worker pool.')
